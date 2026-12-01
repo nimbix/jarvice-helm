@@ -1322,7 +1322,8 @@ jarvice_mc_portal: # N/A if jarvice.JARVICE_CLUSTER_TYPE: "downstream"
 jarvice_bird: # N/A if jarvice.JARVICE_CLUSTER_TYPE: "downstream"
   enabled: false
   image: # Overwrites image from global value
-  imageserver: # Overwrites image for bird-server from global value
+  # Pinned intentionally; update this value explicitly when a Bird Server upgrade is required.
+  imageserver: "us-docker.pkg.dev/jarvice-private/images/jarvice-bird-server:jarvice-development-3.26.2-202611301529"
   imageportal: # Overwrites image for bird-portal from global value
   create_client: false
   replicaCount: 1
