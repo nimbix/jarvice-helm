@@ -189,6 +189,18 @@ spec:
             value: "{{ .Values.jarvice_sched_pass.env.JARVICE_SCHED_PASS_INTERVAL }}"
           - name: JARVICE_SCHED_CLUSTERS_TIMEOUT
             value: "{{ .Values.jarvice_sched_pass.env.JARVICE_SCHED_CLUSTERS_TIMEOUT }}"
+          - name: PROMETHEUS_SERVICE_ENABLED
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_SERVICE_ENABLED | quote }}
+          - name: PROMETHEUS_SERVICE_URL
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_SERVICE_URL | quote }}
+          - name: PROMETHEUS_METRIC_WINDOW
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_METRIC_WINDOW | quote }}
+          - name: PROMETHEUS_QUERYRANGE_STEP
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_QUERYRANGE_STEP | quote }}
+          - name: PROMETHEUS_USERNAME
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_USERNAME | quote }}
+          - name: PROMETHEUS_PASSWORD
+            value: {{ .Values.jarvice_sched_pass.env.PROMETHEUS_PASSWORD | quote }}
 {{- if .Values.jarvice_idmapper.enabled }}
           - name: JARVICE_IDMAPPER_URL
             value: "http://jarvice-idmapper:8080"
