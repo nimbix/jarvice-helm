@@ -15,8 +15,10 @@ Usage:
 Options:
     --namespace <kube_namespace>    Kubernetes namespace to deploy to
                                     (Default: $namespace)
-    --chart-version <version>        prometheus Helm chart version
+    --chart-version <version>       Prometheus Helm chart version
                                     (Default: $chart_version)
+    --storageclass-name <name>      PVC storage class name
+                                    (Default: nfs-client)
 
 Example:
     $0 --chart-version v0.94.0
@@ -55,6 +57,10 @@ while [ $# -gt 0 ]; do
             namespace=$2
             shift; shift
             ;;
+       --storageclass-name)
+           storageclass=$2
+           shift; shift;
+           ;;
         *)
             usage
             exit 1
@@ -71,8 +77,24 @@ echo "* Creating namespace: $namespace"
 echo
 echo "* Deploying..."
 repo=https://prometheus-community.github.io/helm-charts
-"$HELM" upgrade kube-prometheus-stack kube-prometheus-stack --repo $repo --version $chart_version \
-    --namespace $namespace  --install --set extraArgs="--metric-labels-allowlist=pods=[*],jobs=[*]" --wait
 
-echo
-echo "* Deployment successful..."
+"$HELM" upgrade kube-prometheus-stack kube-prometheus-stack --repo $repo --version $chart_version \
+--namespace $namespace --install -f<(cat <<EOF
+kube-state-metrics:
+  extraArgs:
+    - --metric-labels-allowlist=pods=[jarvice-*],jobs=[jarvice-*] # Allows all pod and job labels to be generated in kube_pod_labels
+prometheus:
+  prometheusSpec:
+    retention: 10d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "${storageclass}" # e.g., gp3, standard, etc.
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+EOF
+)
+
+echo echo "* Deployment successful..."
