@@ -1,0 +1,100 @@
+#!/bin/bash
+
+# prometheus versions can be searched:
+# helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+# helm search repo prometheus-community/kube-prometheus-stack  --versions
+
+chart_version="91.4.0"
+namespace=monitoring
+
+function usage {
+    cat <<EOF
+Usage:
+    $0 [options]
+
+Options:
+    --namespace <kube_namespace>    Kubernetes namespace to deploy to
+                                    (Default: $namespace)
+    --chart-version <version>       Prometheus Helm chart version
+                                    (Default: $chart_version)
+    --storageclass-name <name>      PVC storage class name
+                                    (Default: nfs-client)
+
+Example:
+    $0 --chart-version v0.94.0
+EOF
+}
+
+HELM=$(type -p helm)
+if [ -z "$HELM" ]; then
+    cat <<EOF
+Could not find 'helm' in PATH.  It may not be installed.
+Run 'install-helm' from the 'jarvice-helm/scripts' directory to install it.
+EOF
+    exit 1
+fi
+
+KUBECTL=$(type -p kubectl)
+if [ -z "$KUBECTL" ]; then
+    cat <<EOF
+Could not find 'kubectl' in PATH.  It may not be installed.
+Run 'install-kubectl' from the 'jarvice-helm/scripts' directory to install it.
+EOF
+    exit 1
+fi
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --help)
+            usage
+            exit 0
+            ;;
+        --chart-version)
+            chart_version=$2
+            shift; shift
+            ;;
+        --namespace)
+            namespace=$2
+            shift; shift
+            ;;
+       --storageclass-name)
+           storageclass=$2
+           shift; shift;
+           ;;
+        *)
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+set -e
+
+echo
+echo "* Creating namespace: $namespace"
+"$KUBECTL" create namespace $namespace 2>/dev/null || /bin/true
+
+echo
+echo "* Deploying..."
+repo=https://prometheus-community.github.io/helm-charts
+
+"$HELM" upgrade kube-prometheus-stack kube-prometheus-stack --repo $repo --version $chart_version \
+--namespace $namespace --install -f<(cat <<EOF
+kube-state-metrics:
+  extraArgs:
+    - --metric-labels-allowlist=pods=[jarvice-*],jobs=[jarvice-*] # Allows all pod and job labels to be generated in kube_pod_labels
+prometheus:
+  prometheusSpec:
+    retention: 10d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "${storageclass}" # e.g., gp3, standard, etc.
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+EOF
+)
+
+echo echo "* Deployment successful..."
