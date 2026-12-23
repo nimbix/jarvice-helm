@@ -432,6 +432,10 @@ spec:
           - name: JARVICE_GCSFUSE_SIDECAR_IMAGE
             value: "{{ .Values.jarvice_k8s_scheduler.env.JARVICE_GCSFUSE_SIDECAR_IMAGE }}"
 {{- end }}
+{{- if (not (empty .Values.jarvice_k8s_scheduler.env.JARVICE_DESKTOP_SIDECAR_IMAGE)) }}
+          - name: JARVICE_DESKTOP_SIDECAR_IMAGE
+            value: "{{ .Values.jarvice_k8s_scheduler.env.JARVICE_DESKTOP_SIDECAR_IMAGE }}"
+{{- end }}
 {{- if (not (empty .Values.jarvice_k8s_scheduler.env.JARVICE_POWER_PLUGIN)) }}
           - name: JARVICE_POWER_PLUGIN
             value: '{{ .Values.jarvice_k8s_scheduler.env.JARVICE_POWER_PLUGIN }}'
